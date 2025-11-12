@@ -1,8 +1,0 @@
-# BẢO MẬT VÀ VIẾT LẠI URL CƠ BẢN
-Options -Indexes
-RewriteEngine On
-RewriteCond %{REQUEST_FILENAME} !-f 
-RewriteCond %{REQUEST_FILENAME} !-d 
-RewriteRule ^([a-zA-Z0-9_-]+)$ $1.php [L]
-# Tránh truy cập thư mục php trực tiếp
-RewriteRule ^php/ - [F]

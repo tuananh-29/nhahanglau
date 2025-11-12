@@ -7,35 +7,51 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <?php
-session_start();
-if (!isset($_SESSION['user_id'])) {
-    header('Location: php/login.php');
-    exit();
-}
-?>
     <?php include 'php/header.php'; ?>
 
     <main>
-        <section class="features" style="padding-top:2rem;">
+        <section class="features" style="padding-top: 2rem;">
             <h2>Đặt Bàn Trực Tuyến</h2>
             <p>Hãy để chúng tôi sắp xếp chỗ ngồi tốt nhất cho bạn!</p>
+            
+            <form id="bookingForm" class="booking-form" method="POST" action="php/booking_handler.php">
+                <div class="form-group">
+                    <label for="fullname">Họ tên:</label>
+                    <input type="text" id="fullname" name="fullname" required placeholder="Nhập họ tên đầy đủ">
+                </div>
 
-            <form id="bookingForm" style="max-width:500px;margin:auto;text-align:left;">
-    <label>Họ tên:</label><br>
-    <input type="text" name="name" required style="width:100%;padding:8px;"><br><br>
-    <label>Số điện thoại:</label><br>
-    <input type="text" name="phone" required style="width:100%;padding:8px;"><br><br>
-    <label>Số người:</label><br>
-    <input type="number" name="amount" required min="1" style="width:100%;padding:8px;"><br><br>
-    <label>Ngày & giờ:</label><br>
-    <input type="datetime-local" name="datetime" required style="width:100%;padding:8px;"><br><br>
-    <label>Nhập mã xác thực:</label><br>
-    <input type="text" name="captcha" required style="width:40%;padding:8px;display:inline-block;">
-    <img src="captcha.php" alt="CAPTCHA" style="vertical-align:middle;"><br><br>
-    <button class="btn" type="submit" style="width:100%;">Đặt Bàn</button>
-</form>
+                <div class="form-group">
+                    <label for="phone">Số điện thoại:</label>
+                    <input type="text" id="phone" name="phone" required placeholder="Nhập số điện thoại">
+                </div>
 
+                <div class="form-group">
+                    <label for="guests">Số người:</label>
+                    <input type="number" id="guests" name="guests" required min="1" max="20" placeholder="Số người tham dự">
+                </div>
+
+                <div class="form-group">
+                    <label for="datetime">Ngày & giờ:</label>
+                    <input type="datetime-local" id="datetime" name="datetime" required>
+                </div>
+
+                <!-- CAPTCHA Section -->
+                <div class="form-group">
+                    <label>Mã xác thực:</label>
+                    <div class="captcha-container">
+                        <img src="php/captcha.php" alt="CAPTCHA" class="captcha-image" id="captchaImg">
+                        <br>
+                        <button type="button" class="refresh-btn" onclick="refreshCaptcha()">
+                            🔄 Làm mới mã
+                        </button>
+                        <br><br>
+                        <input type="text" name="captcha_code" required 
+                               placeholder="Nhập mã xác thực ở trên" 
+                               style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn">ĐẶT BÀN NGAY</button>
             </form>
         </section>
     </main>
@@ -44,6 +60,44 @@ if (!isset($_SESSION['user_id'])) {
         <p>&copy; 2025 Lẩu Nổi Tiếng. Tất cả các quyền được bảo lưu.</p>
     </footer>
 
-    <script src="js/booking.js"></script>
+    <script>
+        function refreshCaptcha() {
+            var img = document.getElementById('captchaImg');
+            img.src = 'php/captcha.php?' + new Date().getTime();
+        }
+
+        // Tự động làm mới CAPTCHA sau 2 phút
+        setTimeout(refreshCaptcha, 120000);
+
+        // Validate form client-side
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            var phone = document.getElementById('phone').value;
+            var guests = document.getElementById('guests').value;
+            var datetime = document.getElementById('datetime').value;
+            
+            // Validate số điện thoại
+            if (!/^(0|\+84)[3|5|7|8|9][0-9]{8}$/.test(phone.replace(/\s/g, ''))) {
+                alert('Số điện thoại không hợp lệ!');
+                e.preventDefault();
+                return;
+            }
+            
+            // Validate số người
+            if (guests < 1 || guests > 20) {
+                alert('Số người phải từ 1 đến 20!');
+                e.preventDefault();
+                return;
+            }
+            
+            // Validate ngày giờ (không được trước thời điểm hiện tại)
+            var selectedDate = new Date(datetime);
+            var now = new Date();
+            if (selectedDate <= now) {
+                alert('Thời gian đặt bàn phải sau thời điểm hiện tại!');
+                e.preventDefault();
+                return;
+            }
+        });
+    </script>
 </body>
 </html>

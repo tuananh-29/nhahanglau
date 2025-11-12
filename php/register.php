@@ -40,9 +40,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <label>Email: <input type="email" required name="email"></label><br><br>
     <label>Mật khẩu: <input type="password" required name="password"></label><br><br>
     <button type="submit">Đăng ký</button>
-        <label>Nhập mã xác thực:</label><br>
-    <input type="text" name="captcha" required style="width:40%;padding:8px;display:inline-block;">
-    <img src="php/captcha.php" alt="CAPTCHA" style="vertical-align:middle;"><br><br>
 </form>
 </div>
 </body>

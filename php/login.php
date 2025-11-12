@@ -1,40 +1,45 @@
 <?php
+// php/login.php
 include_once __DIR__ . '/connect.php';
-include_once __DIR__ . '/functions.php';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = $conn->real_escape_string($_POST['email'] ?? '');
-    $pwd = $_POST['password'] ?? '';
-    $captcha_input = $_POST['captcha'] ?? '';
-
-    if (!captcha_verify($captcha_input)) {
-        $error = 'Captcha không đúng.';
-    } else {
-        $stmt = $conn->prepare('SELECT id, email, password FROM users WHERE email = ? LIMIT 1');
-        $stmt->bind_param('s', $email);
-        $stmt->execute();
-        $res = $stmt->get_result();
-        if ($res && $res->num_rows === 1) {
-            $u = $res->fetch_assoc();
-            if (password_verify($pwd, $u['password'])) {
-                if (session_status() === PHP_SESSION_NONE) session_start();
-                $_SESSION['user'] = ['id' => $u['id'], 'email' => $u['email']];
-                if (!empty($_SESSION['redirect_after_login'])) {
-                    $goto = $_SESSION['redirect_after_login'];
-                    unset($_SESSION['redirect_after_login']);
-                    header('Location: ' . $goto);
-                    exit();
-                } else {
-                    header('Location:/index.php');
-                    exit();
-                }
-            } else $error = 'Sai mật khẩu.';
-        } else $error = 'Không tìm thấy tài khoản.';
-    }
-}
 
 // Debug nhanh (bỏ comment nếu cần)
 // if (!isset($conn)) { die('No $conn'); }
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // bảo đảm $conn tồn tại
+    if (!isset($conn) || $conn === null) {
+        die('Lỗi: không thể kết nối đến cơ sở dữ liệu.');
+    }
+
+    $email = $conn->real_escape_string($_POST['email'] ?? '');
+    $pwd = $_POST['password'] ?? '';
+
+    // Sử dụng prepared statement để an toàn hơn (nếu muốn)
+    $stmt = $conn->prepare("SELECT ID_ND, Email, Matkhau, Vaitro FROM nguoidung WHERE Email = ? LIMIT 1");
+    $stmt->bind_param('s', $email);
+    $stmt->execute();
+    $res = $stmt->get_result();
+
+    if ($res && $res->num_rows === 1) {
+        $u = $res->fetch_assoc();
+        // NOTE: DB gốc dùng mật khẩu plaintext. Nếu bạn đã hash, dùng password_verify.
+        if ($pwd === $u['Matkhau']) {
+            $_SESSION['user'] = [
+                'id' => $u['ID_ND'],
+                'email' => $u['Email'],
+                'vaitro' => $u['Vaitro']
+            ];
+            header('Location: /nha_hang_lau_v3/index.php');
+            exit;
+        } else {
+            $error = 'Sai mật khẩu';
+        }
+    } else {
+        $error = 'Không tìm thấy tài khoản';
+    }
+
+    $stmt->close();
+}
 ?>
 <?php include __DIR__ . '/header.php'; ?>
 <div style="padding:20px;font-family:inherit;">
@@ -45,9 +50,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <label>Email: <input type="email" required name="email"></label><br><br>
     <label>Mật khẩu: <input type="password" required name="password"></label><br><br>
     <button type="submit">Đăng nhập</button>
-        <label>Nhập mã xác thực:</label><br>
-    <input type="text" name="captcha" required style="width:40%;padding:8px;display:inline-block;">
-    <img src="php/captcha.php" alt="CAPTCHA Image" style="vertical-align:middle;"><br><br>
 </form>
 </div>
 </body>
