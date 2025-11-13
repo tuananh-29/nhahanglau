@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'email' => $u['Email'],
                 'vaitro' => $u['Vaitro']
             ];
-            header('Location: /nha_hang_lau_v3/index.php');
+            header('Location: /index.php');
             exit;
         } else {
             $error = 'Sai mật khẩu';
