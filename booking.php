@@ -37,18 +37,10 @@
 
                 <!-- CAPTCHA Section -->
                 <div class="form-group">
-                    <label>Mã xác thực:</label>
-                    <div class="captcha-container">
-                        <img src="php/captcha.php" alt="CAPTCHA" class="captcha-image" id="captchaImg">
-                        <br>
-                        <button type="button" class="refresh-btn" onclick="refreshCaptcha()">
-                            🔄 Làm mới mã
-                        </button>
-                        <br><br>
-                        <input type="text" name="captcha_code" required 
-                               placeholder="Nhập mã xác thực ở trên" 
-                               style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
-                    </div>
+                    <label>Mã xác thực:</label><br>
+                    <img src="php/captcha.php" alt="CAPTCHA" style="display:block;margin-bottom:8px;" id="captchaImg">
+                    <a href="#" onclick="document.getElementById('captchaImg').src='php/captcha.php?'+Math.random();return false;">Đổi mã mới</a><br>
+                    <input type="text" name="captcha_code" required placeholder="Nhập mã bên trên" style="width:100%;padding:8px;"><br><br>
                 </div>
                 
                 <button type="submit" class="submit-btn">ĐẶT BÀN NGAY</button>

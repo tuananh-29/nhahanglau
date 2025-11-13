@@ -1,0 +1,16 @@
+# Bật rewrite engine
+RewriteEngine On
+
+# Gỡ index.php khỏi URL (nếu muốn)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [L]
+
+# Bảo vệ file PHP nhạy cảm
+<FilesMatch "connect\.php|functions\.php">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Xử lý UTF-8
+AddDefaultCharset UTF-8
